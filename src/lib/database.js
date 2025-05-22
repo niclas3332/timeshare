@@ -55,8 +55,9 @@ function initializeDatabase() {
     VALUES (?, ?, ?, ?)
   `);
   
-  // bcryptjs hash for 'admin123'
-  const defaultPasswordHash = '$2a$10$rOKqKqW.kxoNv9qKqRm.6OWYz8xrQ8v2wPKJL1ZOH2wgLZXo4GNjC';
+  // Hash the default password 'admin123' during initialization
+  const defaultPassword = 'admin123';
+  const defaultPasswordHash = bcrypt.hashSync(defaultPassword, 10);
   insertUser.run('admin', defaultPasswordHash, 'admin@timeshare.local', 'admin');
 }
 
