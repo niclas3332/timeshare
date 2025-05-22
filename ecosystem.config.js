@@ -33,7 +33,7 @@ module.exports = {
     production: {
       user: 'root',
       host: ['192.168.178.66'],
-      ref: 'origin/master',
+      ref: 'origin/main',
       repo: 'git@github.com:niclas3332/timeshare.git',
       path: '/root/timeshare/',
       'pre-setup': 'echo "Setting up production environment"',
