@@ -1,0 +1,48 @@
+// API für geteilte Kalenderansichten - Projekte
+import { NextResponse } from 'next/server';
+import { getSharedLink } from '@/lib/database';
+
+const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
+const API_KEY = process.env.CLOCKODO_API_KEY || 'c6b964bfc30e417b3ee15abaeadbee54';
+
+const clockodoHeaders = {
+  'X-ClockodoApiUser': API_USER,
+  'X-ClockodoApiKey': API_KEY,
+  'X-Clockodo-External-Application': 'TimeShare;niclas@niclas.xyz',
+  'Content-Type': 'application/json'
+};
+
+export async function GET(request, { params }) {
+  try {
+    const { id } = params;
+    
+    // Verify shared link
+    const sharedLink = getSharedLink(id);
+    if (!sharedLink) {
+      return NextResponse.json(
+        { error: 'Shared link not found or expired' },
+        { status: 404 }
+      );
+    }
+    
+    const response = await fetch(`${CLOCKODO_API_BASE}/projects`, {
+      method: 'GET',
+      headers: clockodoHeaders
+    });
+
+    if (!response.ok) {
+      throw new Error(`Clockodo API Error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+    
+  } catch (error) {
+    console.error('Error fetching shared projects:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch projects', details: error.message },
+      { status: 500 }
+    );
+  }
+}
