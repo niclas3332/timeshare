@@ -40,10 +40,11 @@ module.exports = {
       'post-setup': 'echo "Setup completed"',
       'pre-deploy-local': 'echo "Starting local pre-deploy tasks"',
       'pre-deploy': 'pm2 stop timeshare-app || true',
-      'post-deploy': 'npm ci && npm run build && pm2 reload ecosystem.config.js --env production',
+      'post-deploy': 'npm ci && npm run build && cp /root/.env /root/timeshare/current/ && pm2 reload ecosystem.config.js --env production',
       env: {
         NODE_ENV: 'production',
         PORT: 3099
+        
       }
     },
     
