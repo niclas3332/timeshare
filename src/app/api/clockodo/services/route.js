@@ -1,5 +1,6 @@
 // API für Leistungen/Services
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
 const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
@@ -13,7 +14,9 @@ const clockodoHeaders = {
 };
 
 // GET - Alle Services abrufen
-export async function GET() {
+export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const response = await fetch(`${CLOCKODO_API_BASE}/services`, {
       method: 'GET',
@@ -37,6 +40,8 @@ export async function GET() {
 
 // POST - Neuen Service erstellen
 export async function POST(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const body = await request.json();
     
@@ -63,6 +68,8 @@ export async function POST(request) {
 
 // PUT - Service bearbeiten
 export async function PUT(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const body = await request.json();
     const { id, ...serviceData } = body;
@@ -97,6 +104,8 @@ export async function PUT(request) {
 
 // DELETE - Service löschen
 export async function DELETE(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

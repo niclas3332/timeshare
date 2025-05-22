@@ -1,11 +1,14 @@
 // Einfacher Authentifizierungs-Test
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
 const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
 const API_KEY = process.env.CLOCKODO_API_KEY || 'c6b964bfc30e417b3ee15abaeadbee54';
 
-export async function GET() {
+export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     // Teste einfachsten Endpunkt - users
     const url = `${CLOCKODO_API_BASE}/users`;

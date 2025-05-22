@@ -1,5 +1,6 @@
 // API für Abwesenheiten (Absences)
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
 const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
@@ -14,6 +15,8 @@ const clockodoHeaders = {
 
 // GET - Alle Abwesenheiten abrufen
 export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const { searchParams } = new URL(request.url);
     const year = searchParams.get('year') || new Date().getFullYear();
@@ -46,6 +49,8 @@ export async function GET(request) {
 
 // POST - Neue Abwesenheit erstellen
 export async function POST(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const body = await request.json();
     
@@ -72,6 +77,8 @@ export async function POST(request) {
 
 // PUT - Abwesenheit bearbeiten
 export async function PUT(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const body = await request.json();
     const { id, ...absenceData } = body;
@@ -106,6 +113,8 @@ export async function PUT(request) {
 
 // DELETE - Abwesenheit löschen
 export async function DELETE(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

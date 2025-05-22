@@ -302,6 +302,7 @@ export default function Dashboard() {
             {activeTab === 'customers' && (
               <CustomerList 
                 customers={customers}
+                projects={projects}
                 onCustomerSelect={handleCustomerSelect}
               />
             )}

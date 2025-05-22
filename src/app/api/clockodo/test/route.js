@@ -1,5 +1,6 @@
 // Test-Route für Clockodo API
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
 const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
@@ -12,7 +13,9 @@ const clockodoHeaders = {
   'Content-Type': 'application/json'
 };
 
-export async function GET() {
+export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     console.log('Testing Clockodo API connection...');
     console.log('API User:', API_USER);

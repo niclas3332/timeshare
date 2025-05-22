@@ -1,5 +1,6 @@
 // API für Eintragsgruppen (Entry Groups) - Gruppierte Zeiteinträge
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
 const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
@@ -14,6 +15,8 @@ const clockodoHeaders = {
 
 // GET - Gruppierte Zeiteinträge abrufen
 export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   try {
     const { searchParams } = new URL(request.url);
     const timeSince = searchParams.get('time_since') || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();

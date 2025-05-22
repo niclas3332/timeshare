@@ -1,7 +1,10 @@
 // Hauptroute für Clockodo API - Übersicht über alle verfügbaren Endpunkte
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(request) {
+  const authResponse = requireAuth(request);
+  if (authResponse) return authResponse;
   const apiEndpoints = {
     message: "TimeShare - Clockodo API Wrapper",
     version: "1.0.0",

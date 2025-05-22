@@ -1,14 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-export default function CustomerList({ customers, onCustomerSelect }) {
+export default function CustomerList({ customers, onCustomerSelect, projects = [] }) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedProject, setSelectedProject] = useState('all');
 
-  // Filter Kunden basierend auf Suchbegriff
-  const filteredCustomers = customers.filter(customer => 
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (customer.number && customer.number.toLowerCase().includes(searchTerm.toLowerCase()))
+  // Erstelle eine Zuordnung von Customer-IDs zu deren Projekten
+  const getProjectsForCustomer = (customerId) => {
+    return projects.filter(project => project.customers_id === customerId);
+  };
+
+  // Filter Kunden basierend auf Suchbegriff und Projektfilter
+  const filteredCustomers = customers.filter(customer => {
+    // Text-Filter
+    const matchesSearch = customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (customer.number && customer.number.toLowerCase().includes(searchTerm.toLowerCase()));
+    
+    if (!matchesSearch) return false;
+    
+    // Projekt-Filter
+    if (selectedProject === 'all') return true;
+    
+    const customerProjects = getProjectsForCustomer(customer.id);
+    return customerProjects.some(project => project.id.toString() === selectedProject);
+  });
+
+  // Alle verfügbaren Projekte für Filter-Dropdown
+  const availableProjects = projects.filter(project => 
+    customers.some(customer => customer.id === project.customers_id)
   );
 
   const getStatusBadge = (active) => {
@@ -30,7 +50,7 @@ export default function CustomerList({ customers, onCustomerSelect }) {
 
   return (
     <div className="space-y-6">
-      {/* Header mit Suchfunktion */}
+      {/* Header mit Such- und Filterfunktion */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <label htmlFor="customer-search" className="sr-only">Kunden suchen</label>
@@ -49,6 +69,24 @@ export default function CustomerList({ customers, onCustomerSelect }) {
               className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
+        </div>
+        
+        {/* Projekt-Filter */}
+        <div className="sm:w-64">
+          <label htmlFor="project-filter" className="sr-only">Nach Projekt filtern</label>
+          <select
+            id="project-filter"
+            value={selectedProject}
+            onChange={(e) => setSelectedProject(e.target.value)}
+            className="block w-full py-2 px-3 border border-gray-300 rounded-md leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="all">Alle Projekte</option>
+            {availableProjects.map(project => (
+              <option key={project.id} value={project.id.toString()}>
+                {project.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -82,6 +120,8 @@ export default function CustomerList({ customers, onCustomerSelect }) {
                           )}
                           <span>•</span>
                           <span>Erstellt: {formatDate(customer.created)}</span>
+                          <span>•</span>
+                          <span>{getProjectsForCustomer(customer.id).length} Projekt(e)</span>
                         </div>
                       </div>
                     </div>
@@ -94,6 +134,27 @@ export default function CustomerList({ customers, onCustomerSelect }) {
                     </button>
                   </div>
                 </div>
+
+                {/* Projekte des Kunden anzeigen */}
+                {getProjectsForCustomer(customer.id).length > 0 && (
+                  <div className="mt-3 ml-13">
+                    <div className="flex flex-wrap gap-2">
+                      {getProjectsForCustomer(customer.id).slice(0, 3).map(project => (
+                        <span 
+                          key={project.id}
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                        >
+                          {project.name}
+                        </span>
+                      ))}
+                      {getProjectsForCustomer(customer.id).length > 3 && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          +{getProjectsForCustomer(customer.id).length - 3} weitere
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {customer.note && (
                   <div className="mt-3 ml-13">
