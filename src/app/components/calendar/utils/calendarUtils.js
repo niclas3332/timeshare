@@ -79,6 +79,39 @@ export const getDaysInMonth = (currentDate) => {
   return days;
 };
 
+// Vollständige Kalenderwochen für Monatsansicht - nur unvollständige Wochen auffüllen
+export const getFullCalendarMonth = (currentDate) => {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const startingDayOfWeek = (firstDay.getDay() + 6) % 7;
+
+  const days = [];
+
+  // Füge Tage vom vorherigen Monat hinzu (nur am Anfang)
+  for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+    const prevMonth = new Date(year, month - 1, 0);
+    const prevDate = new Date(year, month - 1, prevMonth.getDate() - i);
+    days.push(prevDate);
+  }
+
+  // Füge Tage des aktuellen Monats hinzu
+  for (let day = 1; day <= daysInMonth; day++) {
+    days.push(new Date(year, month, day));
+  }
+
+  // Füge nur die fehlenden Tage der letzten Woche hinzu (nicht eine ganze neue Woche)
+  const lastDayOfWeek = (days[days.length - 1].getDay() + 6) % 7; // 0=Mo, 1=Di, ..., 6=So
+  const daysToAdd = (6 - lastDayOfWeek) % 7; // Tage bis Sonntag
+  
+  for (let day = 1; day <= daysToAdd; day++) {
+    days.push(new Date(year, month + 1, day));
+  }
+
+  return days;
+};
+
 export const getWeekDays = (currentDate) => {
   const days = [];
   const startDate = new Date(currentDate);

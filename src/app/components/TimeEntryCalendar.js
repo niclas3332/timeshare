@@ -15,6 +15,7 @@ import {
   getBillableStatus,
   getDateRange,
   getDaysInMonth,
+  getFullCalendarMonth,
   getWeekDays,
   getProjectName,
   getCustomerName,
@@ -50,6 +51,7 @@ export default function TimeEntryCalendar({ project, customer, onBack, token, is
   // Datum-Utilities
   const getDateRangeForView = () => getDateRange(currentDate, viewMode);
   const getDaysInMonthForView = () => getDaysInMonth(currentDate);
+  const getFullCalendarMonthForView = () => getFullCalendarMonth(currentDate);
   const getWeekDaysForView = () => getWeekDays(currentDate);
 
   // Filtere Zeiteinträge basierend auf aktueller Ansicht und Projekt-Filter
@@ -160,6 +162,7 @@ export default function TimeEntryCalendar({ project, customer, onBack, token, is
         viewMode={viewMode}
         currentDate={currentDate}
         getDaysInMonth={getDaysInMonthForView}
+        getFullCalendarMonth={getFullCalendarMonthForView}
         getWeekDays={getWeekDaysForView}
         getEntriesForDate={getEntriesForDate}
         getTotalHoursForDate={getTotalHoursForDate}
@@ -170,6 +173,9 @@ export default function TimeEntryCalendar({ project, customer, onBack, token, is
         getEntryDisplayText={getEntryDisplayTextWithContext}
         getBillableStatus={getBillableStatus}
         calculateEntryPrice={calculateEntryPrice}
+        getFilteredTimeEntries={getFilteredTimeEntries}
+        projects={projects}
+        customer={customer}
       />
 
       {/* Zusammenfassung */}
