@@ -4,6 +4,7 @@ import { useState } from 'react';
 import CalendarHeader from './calendar/CalendarHeader';
 import CalendarGrid from './calendar/CalendarGrid';
 import CalendarSummary from './calendar/CalendarSummary';
+import ProjectSummaryTable from './calendar/ProjectSummaryTable';
 import TimeEntryList from './calendar/TimeEntryList';
 import { useTimeEntryData } from './calendar/hooks/useTimeEntryData';
 import {
@@ -182,6 +183,17 @@ export default function TimeEntryCalendar({ project, customer, onBack, token, is
         groupByProject={groupByProject}
         setGroupByProject={setGroupByProject}
         getAvailableProjectsForCustomer={getAvailableProjectsForCustomer}
+      />
+
+      {/* Projekt-Übersicht (nur bei Kundenansicht und "alle Projekte") */}
+      <ProjectSummaryTable
+        getFilteredTimeEntries={getFilteredTimeEntries}
+        projects={projects}
+        formatPrice={formatPrice}
+        formatDuration={formatDuration}
+        calculateEntryPrice={calculateEntryPrice}
+        customer={customer}
+        selectedProjectFilter={selectedProjectFilter}
       />
 
       {/* Detaillierte Liste */}
