@@ -26,7 +26,23 @@ export async function GET(request, { params }) {
       );
     }
     
-    const response = await fetch(`${CLOCKODO_API_BASE}/projects`, {
+    let clockodoUrl = `${CLOCKODO_API_BASE}/projects`;
+    
+    // Filter based on shared link type
+    if (sharedLink.type === 'project') {
+      // If shared link is for a specific project, only return that project
+      clockodoUrl += `?filter[projects_id]=${sharedLink.entity_id}`;
+    } else if (sharedLink.type === 'customer') {
+      // If shared link is for a customer, return all projects of that customer
+      clockodoUrl += `?filter[customers_id]=${sharedLink.entity_id}`;
+    } else {
+      return NextResponse.json(
+        { error: 'Invalid shared link type' },
+        { status: 400 }
+      );
+    }
+    
+    const response = await fetch(clockodoUrl, {
       method: 'GET',
       headers: clockodoHeaders
     });
@@ -36,7 +52,16 @@ export async function GET(request, { params }) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    
+    // Add shared link context to response
+    return NextResponse.json({
+      ...data,
+      shared_context: {
+        type: sharedLink.type,
+        entity_id: sharedLink.entity_id,
+        entity_name: sharedLink.entity_name
+      }
+    });
     
   } catch (error) {
     console.error('Error fetching shared projects:', error);

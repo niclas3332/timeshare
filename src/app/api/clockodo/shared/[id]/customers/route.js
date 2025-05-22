@@ -26,6 +26,14 @@ export async function GET(request, { params }) {
       );
     }
     
+    // Only allow customer data access for customer-type shared links
+    if (sharedLink.type !== 'customer') {
+      return NextResponse.json(
+        { error: 'This shared link does not provide access to customer data' },
+        { status: 403 }
+      );
+    }
+    
     const response = await fetch(`${CLOCKODO_API_BASE}/customers`, {
       method: 'GET',
       headers: clockodoHeaders
@@ -36,7 +44,24 @@ export async function GET(request, { params }) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    
+    // Filter the customers to only return the specific customer that was shared
+    const filteredData = {
+      ...data,
+      customers: data.customers?.filter(customer => customer.id === sharedLink.entity_id) || []
+    };
+    
+    // Add shared link context to response
+    const responseData = {
+      ...filteredData,
+      shared_context: {
+        type: sharedLink.type,
+        entity_id: sharedLink.entity_id,
+        entity_name: sharedLink.entity_name
+      }
+    };
+    
+    return NextResponse.json(responseData);
     
   } catch (error) {
     console.error('Error fetching shared customers:', error);
