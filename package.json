@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^9.2.2",
+    "better-sqlite3": "^11.10.0",
     "jsonwebtoken": "^9.0.2",
     "next": "15.3.2",
     "next-auth": "^4.24.7",
