@@ -2,15 +2,14 @@ import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import path from 'path';
+import process from "process";
 
 let db = null;
 
 function getDatabase() {
   if (!db) {
     // In production with Cloudflare Workers, this might need adjustment
-    const dbPath = process.env.NODE_ENV === 'production' 
-      ? '/tmp/timeshare.db' 
-      : path.join(process.cwd(), 'timeshare.db');
+    const dbPath =  path.join(process.cwd(), 'timeshare.db');
     
     db = new Database(dbPath);
     
