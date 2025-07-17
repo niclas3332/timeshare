@@ -6,7 +6,7 @@ export async function GET(request) {
   if (authResponse) return authResponse;
   
   try {
-    const links = getSharedLinks();
+    const links = await getSharedLinks();
     
     return new Response(
       JSON.stringify({ success: true, links }),
@@ -55,7 +55,7 @@ export async function POST(request) {
       );
     }
     
-    const linkId = createSharedLink(type, entityId, entityName, expiresInDays);
+    const linkId = await createSharedLink(type, entityId, entityName, expiresInDays);
     
     return new Response(
       JSON.stringify({ 
@@ -99,7 +99,7 @@ export async function DELETE(request) {
       );
     }
     
-    deleteSharedLink(linkId);
+    await deleteSharedLink(linkId);
     
     return new Response(
       JSON.stringify({ success: true }),

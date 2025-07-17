@@ -5,7 +5,7 @@ import { getUserByUsername } from './database';
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-change-in-production';
 
 export async function validateUser(username, password) {
-  const user = getUserByUsername(username);
+  const user = await getUserByUsername(username);
   if (!user) {
     return null;
   }

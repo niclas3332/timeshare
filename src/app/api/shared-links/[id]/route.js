@@ -4,7 +4,7 @@ export async function GET(request, { params }) {
   try {
     const { id } = params;
     
-    const link = getSharedLink(id);
+    const link = await getSharedLink(id);
     if (!link) {
       return new Response(
         JSON.stringify({ error: 'Shared link not found or expired' }),

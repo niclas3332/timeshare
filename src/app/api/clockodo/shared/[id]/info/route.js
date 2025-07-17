@@ -18,7 +18,7 @@ export async function GET(request, { params }) {
     const { id } = params;
     
     // Verify shared link
-    const sharedLink = getSharedLink(id);
+    const sharedLink = await getSharedLink(id);
     if (!sharedLink) {
       return NextResponse.json(
         { error: 'Shared link not found or expired' },
