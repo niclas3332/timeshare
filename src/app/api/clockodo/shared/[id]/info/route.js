@@ -34,7 +34,8 @@ export async function GET(request, { params }) {
       // Fetch project details
       const projectResponse = await fetch(`${CLOCKODO_API_BASE}/projects/${sharedLink.entity_id}`, {
         method: 'GET',
-        headers: clockodoHeaders
+        headers: clockodoHeaders,
+        next: {revalidate: 6000},
       });
       
       if (projectResponse.ok) {
@@ -46,7 +47,7 @@ export async function GET(request, { params }) {
           const customerResponse = await fetch(`${CLOCKODO_API_BASE}/customers/${entityData.customers_id}`, {
             method: 'GET',
             headers: clockodoHeaders,
-            next: {revalidate: 600},
+            next: {revalidate: 6000},
           });
           
           if (customerResponse.ok) {
@@ -59,7 +60,8 @@ export async function GET(request, { params }) {
       // Fetch customer details
       const customerResponse = await fetch(`${CLOCKODO_API_BASE}/customers/${sharedLink.entity_id}`, {
         method: 'GET',
-        headers: clockodoHeaders
+        headers: clockodoHeaders,
+        next: {revalidate: 6000},
       });
       
       if (customerResponse.ok) {
@@ -69,7 +71,8 @@ export async function GET(request, { params }) {
         // Also fetch projects for this customer
         const projectsResponse = await fetch(`${CLOCKODO_API_BASE}/projects?filter[customers_id]=${sharedLink.entity_id}`, {
           method: 'GET',
-          headers: clockodoHeaders
+          headers: clockodoHeaders,
+          next: {revalidate: 6000},
         });
         
         if (projectsResponse.ok) {
