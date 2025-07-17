@@ -45,7 +45,8 @@ export async function GET(request, { params }) {
         if (entityData.customers_id) {
           const customerResponse = await fetch(`${CLOCKODO_API_BASE}/customers/${entityData.customers_id}`, {
             method: 'GET',
-            headers: clockodoHeaders
+            headers: clockodoHeaders,
+            next: {revalidate: 600},
           });
           
           if (customerResponse.ok) {

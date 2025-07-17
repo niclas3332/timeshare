@@ -35,6 +35,7 @@ export async function GET(request, { params }) {
     }
     
     const response = await fetch(`${CLOCKODO_API_BASE}/customers`, {
+      next: {revalidate: 6000},
       method: 'GET',
       headers: clockodoHeaders
     });

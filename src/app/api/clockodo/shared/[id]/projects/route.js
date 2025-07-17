@@ -44,7 +44,8 @@ export async function GET(request, { params }) {
     
     const response = await fetch(clockodoUrl, {
       method: 'GET',
-      headers: clockodoHeaders
+      headers: clockodoHeaders,
+      next: {revalidate: 6000},
     });
 
     if (!response.ok) {

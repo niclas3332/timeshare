@@ -80,7 +80,8 @@ export async function GET(request, { params }) {
     
     const response = await fetch(clockodoUrl, {
       method: 'GET',
-      headers: clockodoHeaders
+      headers: clockodoHeaders,
+      next: {revalidate: 600},
     });
 
     console.log('Response status:', response.status);

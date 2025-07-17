@@ -5,4 +5,3 @@ export default function SharedCalendarPage({ params }) {
 }
 
 // This page is for public shared calendar views - no authentication required
-export const dynamic = 'force-dynamic';
