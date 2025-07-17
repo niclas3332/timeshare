@@ -7,7 +7,7 @@ export async function GET(request) {
   if (authResponse) return authResponse;
   
   try {
-    const users = getAllUsers();
+    const users = await getAllUsers();
     
     return new Response(
       JSON.stringify({ success: true, users }),
