@@ -2,7 +2,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getUserByUsername } from './database';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-change-in-production';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET && process.env.NEXT_PHASE !== 'phase-production-build') {
+  throw new Error('JWT_SECRET is not set');
+}
 
 export async function validateUser(username, password) {
   const user = await getUserByUsername(username);

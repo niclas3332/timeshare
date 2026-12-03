@@ -5,12 +5,13 @@ import { randomBytes } from 'crypto';
 let pool = null;
 let isInitialized = false;
 
-// Datenbank-Konfiguration aus Umgebungsvariablen oder Standard-Werten
+// Datenbank-Konfiguration aus Umgebungsvariablen
 const dbConfig = {
-  host:  '192.168.178.150',
-  user: 'root',
-  password:  'PaGtZhjk21042000$',
-  database:  'timeshare'
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME || 'timeshare'
 };
 
 async function getDatabase() {
@@ -19,6 +20,7 @@ async function getDatabase() {
       // Erst Verbindung ohne Datenbank herstellen
       const tempConnection = await mysql.createConnection({
         host: dbConfig.host,
+        port: dbConfig.port,
         user: dbConfig.user,
         password: dbConfig.password
       });
@@ -31,6 +33,7 @@ async function getDatabase() {
       // Jetzt Pool mit Datenbank erstellen
       pool = mysql.createPool({
         host: dbConfig.host,
+        port: dbConfig.port,
         user: dbConfig.user,
         password: dbConfig.password,
         database: dbConfig.database,
@@ -48,14 +51,7 @@ async function getDatabase() {
       }
     } catch (error) {
       console.error('Database connection error:', error.message);
-      console.error('\nTroubleshooting tips:');
-      console.error('1. Ensure MySQL is running on', dbConfig.host);
-      console.error('2. Check that user', dbConfig.user, 'has remote access privileges');
-      console.error('3. On the MySQL server, run:');
-      console.error(`   GRANT ALL PRIVILEGES ON *.* TO '${dbConfig.user}'@'%' IDENTIFIED BY '${dbConfig.password || 'your_password'}';`);
-      console.error('   FLUSH PRIVILEGES;');
-      console.error('\nOr use environment variables:');
-      console.error('   DB_HOST=localhost DB_USER=root DB_PASSWORD=yourpass npm run dev');
+      console.error('Check DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME.');
       throw error;
     }
   }
@@ -102,10 +98,9 @@ async function initializeDatabase() {
       ['admin']
     );
     
-    if (rows.length === 0) {
-      // Insert default admin user
-      const defaultPassword = 'PaGtZhjk21042000$';
-      const defaultPasswordHash = bcrypt.hashSync(defaultPassword, 10);
+    // Admin nur auf einer leeren Datenbank, Passwort aus ADMIN_PASSWORD (nie im Code)
+    if (rows.length === 0 && process.env.ADMIN_PASSWORD) {
+      const defaultPasswordHash = bcrypt.hashSync(process.env.ADMIN_PASSWORD, 10);
       
       await db.execute(`
         INSERT INTO users (username, password_hash, email, role) 

@@ -61,7 +61,7 @@ export async function POST(request) {
       JSON.stringify({ 
         success: true, 
         linkId,
-        url: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/shared/${linkId}`
+        url: `${(process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '')}/shared/${linkId}`
       }),
       { 
         status: 201,

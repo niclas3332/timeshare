@@ -6,20 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "deploy": "pm2 deploy production"
+    "lint": "next lint"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.1.7",
+    "@tailwindcss/postcss": "^4.3.5",
     "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.14.1",
-    "next": "15.3.2",
-    "next-auth": "^4.24.7",
+    "next": "^15.5.29",
     "postcss": "^8.5.3",
-    "process": "^0.11.10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwindcss": "^4.1.7"
+    "tailwindcss": "^4.3.5"
   }
 }

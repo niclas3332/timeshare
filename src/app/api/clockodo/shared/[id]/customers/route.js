@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server';
 import { getSharedLink } from '@/lib/database';
 
 const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
-const API_USER = process.env.CLOCKODO_API_USER || 'niclas@niclas.xyz';
-const API_KEY = process.env.CLOCKODO_API_KEY || 'c6b964bfc30e417b3ee15abaeadbee54';
+const API_USER = process.env.CLOCKODO_API_USER;
+const API_KEY = process.env.CLOCKODO_API_KEY;
 
 const clockodoHeaders = {
   'X-ClockodoApiUser': API_USER,

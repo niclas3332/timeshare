@@ -188,3 +188,13 @@ Bei Fragen oder Problemen:
 ---
 
 **Entwickelt mit ❤️ für effiziente Zeiterfassung**
+
+## Betrieb (Docker auf Unraid)
+
+- Push auf `main` → GitHub Actions baut `ghcr.io/niclas3332/timeshare:latest`.
+- Container `timeshare` auf Unraid (192.168.178.91), Netz `web_internal`, Port 3000 intern, keine Port-Freigabe.
+  Vorlage `my-timeshare.xml`, Geheimnisse in `/mnt/user/appdata/timeshare/.env` (siehe `.env.example`).
+- `https://time.niclas.xyz` → Cloudflare-Tunnel → NPM → `timeshare:3000`.
+- Datenbank: MySQL 192.168.178.150, Datenbank `timeshare`, eigener Benutzer `timeshare` (nur von 192.168.178.91).
+  Tabellen legt die App beim Start an.
+- Update: `update_container timeshare` auf Unraid.
