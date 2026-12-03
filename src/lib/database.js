@@ -11,7 +11,10 @@ const dbConfig = {
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME || 'timeshare'
+  database: process.env.DB_NAME || 'timeshare',
+  // DB_SSL=true: TLS zur Datenbank. Nötig für MySQL-8-Benutzer mit caching_sha2_password
+  // ohne Public-Key-Abruf. Das Serverzertifikat von MySQL ist selbst signiert.
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined
 };
 
 async function getDatabase() {
@@ -22,7 +25,8 @@ async function getDatabase() {
         host: dbConfig.host,
         port: dbConfig.port,
         user: dbConfig.user,
-        password: dbConfig.password
+        password: dbConfig.password,
+        ssl: dbConfig.ssl
       });
       
       // Datenbank erstellen falls nicht vorhanden
@@ -36,6 +40,7 @@ async function getDatabase() {
         port: dbConfig.port,
         user: dbConfig.user,
         password: dbConfig.password,
+        ssl: dbConfig.ssl,
         database: dbConfig.database,
         waitForConnections: true,
         connectionLimit: 10,
