@@ -2,7 +2,8 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 
-const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+// Clockodo hat v2 hier abgeschaltet (410).
+const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v3';
 const API_USER = process.env.CLOCKODO_API_USER;
 const API_KEY = process.env.CLOCKODO_API_KEY;
 

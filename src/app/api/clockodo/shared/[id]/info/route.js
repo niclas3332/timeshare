@@ -2,7 +2,10 @@
 import { NextResponse } from 'next/server';
 import { getSharedLink } from '@/lib/database';
 
-const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+// Clockodo hat /api/v2/customers und /api/v2/projects abgeschaltet (410).
+// Kunden: v3, Projekte: v4. Beide liefern { data: ... }.
+const CUSTOMERS_API = 'https://my.clockodo.com/api/v3';
+const PROJECTS_API = 'https://my.clockodo.com/api/v4';
 const API_USER = process.env.CLOCKODO_API_USER;
 const API_KEY = process.env.CLOCKODO_API_KEY;
 
@@ -32,7 +35,7 @@ export async function GET(request, { params }) {
     
     if (sharedLink.type === 'project') {
       // Fetch project details
-      const projectResponse = await fetch(`${CLOCKODO_API_BASE}/projects/${sharedLink.entity_id}`, {
+      const projectResponse = await fetch(`${PROJECTS_API}/projects/${sharedLink.entity_id}`, {
         method: 'GET',
         headers: clockodoHeaders,
         next: {revalidate: 6000},
@@ -40,11 +43,11 @@ export async function GET(request, { params }) {
       
       if (projectResponse.ok) {
         const projectData = await projectResponse.json();
-        entityData = projectData.project;
+        entityData = projectData.data;
         
         // Also fetch customer info for the project
         if (entityData.customers_id) {
-          const customerResponse = await fetch(`${CLOCKODO_API_BASE}/customers/${entityData.customers_id}`, {
+          const customerResponse = await fetch(`${CUSTOMERS_API}/customers/${entityData.customers_id}`, {
             method: 'GET',
             headers: clockodoHeaders,
             next: {revalidate: 6000},
@@ -52,13 +55,13 @@ export async function GET(request, { params }) {
           
           if (customerResponse.ok) {
             const customerData = await customerResponse.json();
-            relatedData = customerData.customer;
+            relatedData = customerData.data;
           }
         }
       }
     } else if (sharedLink.type === 'customer') {
       // Fetch customer details
-      const customerResponse = await fetch(`${CLOCKODO_API_BASE}/customers/${sharedLink.entity_id}`, {
+      const customerResponse = await fetch(`${CUSTOMERS_API}/customers/${sharedLink.entity_id}`, {
         method: 'GET',
         headers: clockodoHeaders,
         next: {revalidate: 6000},
@@ -66,10 +69,10 @@ export async function GET(request, { params }) {
       
       if (customerResponse.ok) {
         const customerData = await customerResponse.json();
-        entityData = customerData.customer;
+        entityData = customerData.data;
         
         // Also fetch projects for this customer
-        const projectsResponse = await fetch(`${CLOCKODO_API_BASE}/projects?filter[customers_id]=${sharedLink.entity_id}`, {
+        const projectsResponse = await fetch(`${PROJECTS_API}/projects?filter[customers_id]=${sharedLink.entity_id}`, {
           method: 'GET',
           headers: clockodoHeaders,
           next: {revalidate: 6000},
@@ -77,7 +80,7 @@ export async function GET(request, { params }) {
         
         if (projectsResponse.ok) {
           const projectsData = await projectsResponse.json();
-          relatedData = projectsData.projects || [];
+          relatedData = projectsData.data || [];
         }
       }
     }

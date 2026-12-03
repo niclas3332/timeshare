@@ -24,9 +24,9 @@ export async function GET(request) {
     
     // Test verschiedene Endpunkte
     const tests = [
-      { name: 'Users', url: `${CLOCKODO_API_BASE}/users` },
-      { name: 'Services', url: `${CLOCKODO_API_BASE}/services` },
-      { name: 'Customers', url: `${CLOCKODO_API_BASE}/customers` },
+      { name: 'Users', url: 'https://my.clockodo.com/api/v3/users' },
+      { name: 'Services', url: 'https://my.clockodo.com/api/v4/services' },
+      { name: 'Customers', url: 'https://my.clockodo.com/api/v3/customers' },
     ];
     
     const results = {};

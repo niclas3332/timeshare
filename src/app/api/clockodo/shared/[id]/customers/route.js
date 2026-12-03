@@ -2,7 +2,8 @@
 import { NextResponse } from 'next/server';
 import { getSharedLink } from '@/lib/database';
 
-const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+// Clockodo hat /api/v2/customers abgeschaltet (410). v3 liefert { paging, data: [...] }.
+const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v3';
 const API_USER = process.env.CLOCKODO_API_USER;
 const API_KEY = process.env.CLOCKODO_API_KEY;
 
@@ -48,8 +49,8 @@ export async function GET(request, { params }) {
     
     // Filter the customers to only return the specific customer that was shared
     const filteredData = {
-      ...data,
-      customers: data.customers?.filter(customer => customer.id === sharedLink.entity_id) || []
+      paging: data.paging,
+      customers: data.data?.filter(customer => customer.id === sharedLink.entity_id) || []
     };
     
     // Add shared link context to response

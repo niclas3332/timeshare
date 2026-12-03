@@ -2,7 +2,9 @@
 import { NextResponse } from 'next/server';
 import { getSharedLink } from '@/lib/database';
 
-const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+// Clockodo hat /api/v2/projects abgeschaltet (410). v4 liefert { paging, data: [...] }
+// bzw. für ein einzelnes Projekt { data: {...} }.
+const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v4';
 const API_USER = process.env.CLOCKODO_API_USER;
 const API_KEY = process.env.CLOCKODO_API_KEY;
 
@@ -27,11 +29,11 @@ export async function GET(request, { params }) {
     }
     
     let clockodoUrl = `${CLOCKODO_API_BASE}/projects`;
-    
+
     // Filter based on shared link type
     if (sharedLink.type === 'project') {
       // If shared link is for a specific project, only return that project
-      clockodoUrl += `?filter[projects_id]=${sharedLink.entity_id}`;
+      clockodoUrl += `/${sharedLink.entity_id}`;
     } else if (sharedLink.type === 'customer') {
       // If shared link is for a customer, return all projects of that customer
       clockodoUrl += `?filter[customers_id]=${sharedLink.entity_id}`;
@@ -53,10 +55,13 @@ export async function GET(request, { params }) {
     }
 
     const data = await response.json();
-    
+    // Das Frontend erwartet eine Liste unter "projects" (Format von v2).
+    const projects = Array.isArray(data.data) ? data.data : (data.data ? [data.data] : []);
+
     // Add shared link context to response
     return NextResponse.json({
-      ...data,
+      paging: data.paging,
+      projects,
       shared_context: {
         type: sharedLink.type,
         entity_id: sharedLink.entity_id,

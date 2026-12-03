@@ -2,7 +2,8 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 
-const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v2';
+// Clockodo hat /api/v2/customers abgeschaltet (410). v3 liefert { paging, data: [...] }.
+const CLOCKODO_API_BASE = 'https://my.clockodo.com/api/v3';
 const API_USER = process.env.CLOCKODO_API_USER;
 const API_KEY = process.env.CLOCKODO_API_KEY;
 
@@ -34,7 +35,8 @@ export async function GET(request) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    // Das Frontend erwartet die Liste unter "customers" (Format von v2).
+    return NextResponse.json({ paging: data.paging, customers: data.data ?? [] });
   } catch (error) {
     console.error('Error fetching customers:', error);
     return NextResponse.json(
